@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INKOKO IMMOBILIER </title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body>
+  <div class="overlay">
+    <section id="auth">
+      <div class="auth-card">
+        <div class="brand-logo">
+          <div class="logo-wrap auth-logo">
+            <img src="ChatGPT%20Image%20Jun%20222%2C%202026%2C%2012_57_46%20AM.png" alt="Logo" loading="lazy">
+          </div>
+          <div>
+            <h1>INKOKO IMMOBILIER</h1>
+            <p>Connectez-vous pour accéder aux meilleures offres de Kinshasa.</p>
+          </div>
+        </div>
+        <input id="authName" type="text" placeholder="Nom complet" autocomplete="name" maxlength="100" hidden>
+        <input id="email" type="email" placeholder="Email" autocomplete="email" required>
+        <input id="pass" type="password" placeholder="Mot de passe" autocomplete="current-password" minlength="8" required>
+        <button id="authSubmit" type="button" onclick="submitAuth()">Connexion</button>
+        <button id="authSwitch" class="auth-switch" type="button" onclick="toggleAuthMode()">Créer un compte</button>
+        <p id="authStatus" class="auth-status" role="status"></p>
+      </div>
+    </section>
+
+    <div id="app" class="hidden">
+      <header>
+        <div class="brand-row">
+          <div class="logo-wrap" id="siteLogo">
+            <img src="ChatGPT%20Image%20Jun%20222%2C%202026%2C%2012_57_46%20AM.png" alt="Logo" loading="lazy">
+          </div>
+          <div class="brand">
+            <i class="fas fa-city"></i>
+            <div>
+              <h1>INKOKO IMMOBILIER </h1>
+              <small>Maisons, appartements et villas à Kinshasa</small>
+            </div>
+          </div>
+        </div>
+        <nav>
+          <button onclick="showSection('home')" class="active"><i class="fas fa-home"></i> Accueil</button>
+          <button onclick="showSection('search')"><i class="fas fa-search"></i> Recherche</button>
+          <button onclick="showSection('publish')"><i class="fas fa-plus-circle"></i> Publier</button>
+          <button onclick="showSection('fav')"><i class="fas fa-heart"></i> Favoris</button>
+          <button id="accountButton" onclick="openAccount()"><i class="fas fa-user"></i> Compte</button>
+        </nav>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <span>Immobilier à Kinshasa</span>
+            <h2>Trouvez un logement en RDC avec toute tranquilite</h2>
+            <p>Explorez les meilleurs biens à vendre ou à louer avec un accompagnement personnalisé et un contact direct via WhatsApp.</p>
+            <div class="hero-actions">
+              <button onclick="showSection('home')">Voir les biens disponibles</button>
+              <button class="secondary" onclick="showSection('publish')">Publier mon bien</button>
+            </div>
+          </div>
+          <div class="hero-cards">
+            <article>
+              <i class="fas fa-house"></i>
+              <h3>Villas modernes</h3>
+              <p>Propriétés haut de gamme avec piscine et jardin.</p>
+            </article>
+            <article>
+              <i class="fas fa-building"></i>
+              <h3>Appartements</h3>
+              <p>Logements confortables au cœur de la ville.</p>
+            </article>
+            <article>
+              <i class="fas fa-handshake-angle"></i>
+              <h3>Support client</h3>
+              <p>Contact rapide et conseils immobiliers adaptés.</p>
+            </article>
+          </div>
+        </section>
+
+        <section id="home" class="section active">
+          <div class="section-header">
+            <h2>Biens vedettes</h2>
+          </div>
+          <div class="cta-box">
+            <div>
+              <h3>Vous avez un bien à vendre ?</h3>
+              <p>Publiez votre logement dès maintenant pour toucher des acheteurs à Kinshasa.</p>
+            </div>
+            <button type="button" onclick="showSection('publish')">Publier un bien</button>
+          </div>
+          <div class="grid" id="list"></div>
+        </section>
+
+        <section id="search" class="section">
+          <div class="section-header">
+            <h2>Recherche avancée</h2>
+          </div>
+          <div class="search-card">
+            <input id="city" placeholder="Ville ou commune">
+            <div class="range-inputs">
+              <input id="min" type="number" placeholder="Prix minimum">
+              <input id="max" type="number" placeholder="Prix maximum">
+            </div>
+            <button type="button" onclick="filterProperties()">Rechercher</button>
+          </div>
+          <div class="grid" id="results"></div>
+        </section>
+
+        <section id="publish" class="section">
+          <div class="section-header">
+            <h2>Publier un bien immobilier</h2>
+          </div>
+          <form class="publish-card" id="publishForm" onsubmit="event.preventDefault(); addProperty()">
+            <ol class="publish-progress" aria-label="Étapes de publication">
+              <li class="current" aria-current="step"><span>1</span> Le bien</li>
+              <li><span>2</span> L'adresse</li>
+              <li><span>3</span> Photos et documents</li>
+              <li><span>4</span> Vos coordonnées</li>
+            </ol>
+
+            <div class="publish-step" data-step="1">
+              <h3>Parlez-nous du bien</h3>
+              <div class="publish-fields">
+                <label>Type de bien
+                  <select id="typeBien" required>
+                    <option value="">Choisir un type</option>
+                    <option>Maison</option>
+                    <option>Appartement</option>
+                    <option>Villa</option>
+                    <option>Terrain</option>
+                    <option>Commerce ou bureau</option>
+                  </select>
+                </label>
+                <label>Votre annonce
+                  <select id="operation" required>
+                    <option value="">Vendre ou louer</option>
+                    <option>À vendre</option>
+                    <option>À louer</option>
+                  </select>
+                </label>
+                <label class="field-wide">Titre de l'annonce
+                  <input id="titre" placeholder="Ex. Maison familiale avec jardin" required>
+                </label>
+                <label>Prix en dollars ($)
+                  <input id="prix" type="number" min="1" step="1" placeholder="Ex. 120000" required>
+                </label>
+                <label>Nombre de chambres
+                  <input id="chambres" type="number" min="0" placeholder="Ex. 3" required>
+                </label>
+                <label class="field-wide">Description du bien
+                  <textarea id="desc" placeholder="Décrivez les pièces, les équipements et les points forts du bien." required></textarea>
+                </label>
+              </div>
+            </div>
+
+            <div class="publish-step" data-step="2" hidden>
+              <h3>Où se trouve le bien ?</h3>
+              <div class="publish-fields">
+                <label>Ville
+                  <input id="villeBien" value="Kinshasa" required>
+                </label>
+                <label>Commune ou quartier
+                  <input id="communeBien" placeholder="Ex. Gombe, Ngaliema" required>
+                </label>
+                <label class="field-wide">Adresse précise
+                  <input id="adresseBien" placeholder="Avenue, numéro ou repère à proximité" required>
+                </label>
+                <label class="field-wide">Un repère utile pour trouver le bien (facultatif)
+                  <input id="repereBien" placeholder="Ex. près de l'école ou du marché">
+                </label>
+              </div>
+            </div>
+
+            <div class="publish-step" data-step="3" hidden>
+              <h3>Ajoutez des photos et justificatifs</h3>
+              <div class="publish-fields">
+                <div class="field-wide photo-upload">
+                  <p class="photo-upload-label">Photos du bien <span id="photoCount">0 / 10</span></p>
+                  <div class="photo-picker-actions">
+                    <label class="photo-picker"><i class="fas fa-images"></i> Choisir dans la galerie
+                      <input id="galleryPhotos" type="file" accept="image/*" multiple onchange="addSelectedPhotos(this)">
+                    </label>
+                    <label class="photo-picker"><i class="fas fa-camera"></i> Prendre une photo
+                      <input id="cameraPhoto" type="file" accept="image/*" capture="environment" onchange="addSelectedPhotos(this)">
+                    </label>
+                  </div>
+                  <p class="photo-upload-hint">Ajoutez jusqu'à 10 photos. La première sera la photo principale.</p>
+                  <div class="photo-preview-grid" id="photoPreviewGrid" aria-live="polite"></div>
+                </div>
+                <label class="field-wide">Documents du bien (facultatif)
+                  <input id="documents" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple>
+                </label>
+                <p class="field-wide upload-note">Les photos seront enregistrées dans ce navigateur. Les justificatifs ne sont pas transmis : leur réception nécessite un service sécurisé.</p>
+              </div>
+            </div>
+
+            <div class="publish-step" data-step="4" hidden>
+              <h3>Comment pouvons-nous vous joindre ?</h3>
+              <div class="publish-fields">
+                <label>Votre nom complet
+                  <input id="contactNom" autocomplete="name" required>
+                </label>
+                <label>Adresse e-mail
+                  <input id="contactEmail" type="email" autocomplete="email" placeholder="nom@exemple.com" required>
+                </label>
+                <label>Numéro de téléphone
+                  <input id="contactTelephone" type="tel" autocomplete="tel" placeholder="Ex. +243 812 345 678" required>
+                </label>
+                <label>Vous êtes
+                  <select id="qualiteContact" required>
+                    <option value="">Choisir une réponse</option>
+                    <option>Propriétaire</option>
+                    <option>Mandataire autorisé</option>
+                    <option>Agent immobilier</option>
+                  </select>
+                </label>
+                <p class="field-wide publish-review" id="publishReview" aria-live="polite"></p>
+                <label class="field-wide publish-consent">
+                  <input id="accordPublication" type="checkbox" required>
+                  Je confirme que ces informations sont exactes et j'accepte la publication de cette annonce.
+                </label>
+              </div>
+            </div>
+
+            <div class="publish-navigation">
+              <button class="publish-back" id="publishBack" type="button" onclick="changePublishStep(-1)" hidden>Retour</button>
+              <span class="publish-step-count" id="publishStepCount">Étape 1 sur 4</span>
+              <button class="publish-next" id="publishNext" type="button" onclick="changePublishStep(1)">Continuer</button>
+              <button class="publish-submit" id="publishSubmit" type="submit" hidden>Publier le bien</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="fav" class="section">
+          <div class="section-header">
+            <h2>Mes favoris</h2>
+          </div>
+          <div class="grid" id="favList"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal" id="modal">
+      <div class="modal-panel">
+        <button class="close-modal" onclick="closeModal()"><i class="fas fa-times"></i></button>
+        <div id="modalData"></div>
+      </div>
+    </div>
+
+    <div class="confirm-overlay hidden" id="confirmOverlay">
+      <div class="confirm-card">
+        <div class="confirm-icon"><i class="fas fa-sign-out-alt"></i></div>
+        <h3>Déconnexion</h3>
+        <p>Êtes-vous sûr de vouloir vous déconnecter ?</p>
+        <div class="confirm-actions">
+          <button type="button" class="btn-cancel" onclick="closeConfirm()">Non</button>
+          <button type="button" class="btn-confirm" onclick="confirmLogout()">Oui</button>
+        </div>
+      </div>
+    </div>
+
+    <a class="float" href="https://wa.me/243829809169" target="_blank" rel="noreferrer">
+      <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <footer>
+      <p>INKOKO IMMOBILIER — Achetez, louez ou vendez facilement.</p>
+      <p>© 2026 Tous droits réservés.</p>
+    </footer>
+  </div>
+
+  <script>
+    const apiUrl = "api/index.php";
+    let properties = [];
+    let favs = [];
+    let publishStep = 1;
+    let selectedPhotos = [];
+    let currentUser = null;
+    let authMode = "login";
+
+    async function apiRequest(action, options = {}) {
+      const request = { method: options.method || "GET", credentials: "same-origin", headers: {} };
+      if (options.data) {
+        request.headers["Content-Type"] = "application/json";
+        request.body = JSON.stringify(options.data);
+      }
+      const response = await fetch(`${apiUrl}?action=${encodeURIComponent(action)}${options.query || ""}`, request);
+      const payload = await response.json();
+      if (!response.ok || !payload.ok) throw new Error(payload.error || "Une erreur est survenue.");
+      return payload.data;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      })[character]);
+    }
+
+    const defaultProperties = [
+      {
+        id: 1,
+        titre: "Maison basse NDANU",
+        prix: 80000,
+        adresse: "Limete, Kinshasa",
+        type: "Maison",
+        operation: "À vendre",
+        image: "./WhatsApp%20Image%202026-07-20%20at%2020.28.59.jpeg",
+        desc: "Maison basse située dans le secteur de Ndanu, à Limete. L'annonce affiche un prix de 80 000 $. La superficie, la composition des pièces et les équipements ne sont pas encore précisés : contactez-nous pour obtenir ces informations et organiser une visite avant toute décision."
+      },
+      {
+        id: 2,
+        titre: "Appartements a louer",
+        prix: 180000,
+        adresse: "Ngaliema",
+        type: "Appartement",
+        operation: "À louer",
+        image: "./WhatsApp%20Image%202026-07-20%20at%2020.29.25.jpeg",
+        desc: "Appartement proposé à la location à Ngaliema, présenté comme un logement haut standing avec finition moderne. Le prix affiché est de 180 000 $ ; la période de location, la superficie, le nombre de chambres et les équipements exacts sont à confirmer auprès du contact avant la visite."
+      },
+      {
+        id: 3,
+        titre: "Maison Familiale",
+        prix: 120000,
+        adresse: "MA CAMPAGNE",
+        type: "Maison",
+        operation: "À vendre",
+        image: "./WhatsApp%20Image%202026-07-20%20at%2020.29.27.jpeg",
+        desc: "Grande maison familiale située à Ma Campagne, dans un quartier décrit comme calme. Elle est proposée au prix affiché de 120 000 $. Le nombre de chambres, la superficie et les équipements ne sont pas indiqués dans l'annonce ; ces éléments pourront être vérifiés lors d'un échange et d'une visite."
+      },
+      {
+        id: 4,
+        titre: "Duplex Luxe",
+        prix: 300000,
+        adresse: "Gombe",
+        type: "Duplex",
+        operation: "À vendre",
+        image: "./WhatsApp%20Image%202026-07-20%20at%2020.30.06.jpeg",
+        desc: "Duplex moderne situé à Gombe, proposé au prix de 300 000 $. L'annonce met en avant un balcon et une vue exceptionnelle. La surface habitable, la distribution des pièces, le nombre de chambres et les équipements complémentaires restent à préciser avec le vendeur."
+      },
+      {
+        id: 5,
+        titre: "Villa Présidentielle",
+        prix: 450000,
+        adresse: "Gombe",
+        type: "Villa",
+        operation: "À vendre",
+        image: "./WhatsApp%20Image%202026-07-20%20at%2020.30.09.jpeg",
+        desc: "Villa de prestige à Gombe, affichée à 450 000 $. La piscine et la sécurité privée font partie des éléments annoncés. Pour préparer une visite, contactez-nous afin de confirmer la superficie, le nombre de pièces, les modalités d'accès et les autres prestations incluses."
+      },
+      {
+        id: 6,
+        titre: "Maison Moderne",
+        prix: 210000,
+        adresse: "Ma Campagne",
+        type: "Maison",
+        operation: "À vendre",
+        image: "./WhatsApp%20Image%202026-07-20%20at%2020.30.10.jpeg",
+        desc: "Maison moderne située à Ma Campagne, proposée à 210 000 $. L'annonce indique quatre chambres et un jardin. La superficie du terrain, la disposition des autres pièces et les équipements ne sont pas détaillés ; contactez-nous pour confirmer ces informations et convenir d'une visite."
+      },
+      {
+        id: 7,
+        titre: "Résidence Premium",
+        prix: 380000,
+        adresse: "Ngaliema",
+        type: "Résidence",
+        operation: "À vendre",
+        image: "./WhatsApp%20Image%202026-07-20%20at%2020.30.11.jpeg",
+        desc: "Résidence située à Ngaliema, présentée comme un bien haut standing avec des équipements premium. Le prix affiché est de 380 000 $. La liste des équipements, la superficie et la configuration des pièces ne sont pas précisés dans l'annonce : demandez le détail au contact avant de vous déplacer."
+      },
+      {
+        id: 8,
+        titre: "Appartement Familial",
+        prix: 1600,
+        adresse: "Limete",
+        type: "À confirmer",
+        operation: "À louer",
+        image: "./WhatsApp%20Image%202026-07-20%20at%2020.54.05.jpeg",
+        desc: "Annonce située à Limete et intitulée « Appartement Familial ». Le texte d'origine décrit toutefois une villa familiale avec un grand salon ; le type exact du bien est donc à confirmer. Le prix affiché est de 1 600 $, mais la période de location et les autres caractéristiques doivent être précisées par le contact."
+      },
+      {
+        id: 9,
+        titre: "Maison construite sur 2 étages",
+        prix: 220000,
+        adresse: "Gombe",
+        type: "Duplex",
+        operation: "À vendre",
+        image: "./WhatsApp%20Image%202026-07-20%20at%2020.55.12.jpeg",
+        desc: "Maison construite sur deux étages à Gombe, présentée comme un duplex luxueux avec vue panoramique. Le prix affiché est de 220 000 $. La surface, le nombre de chambres, les équipements et l'orientation de la vue ne sont pas indiqués ; contactez-nous pour les vérifier et organiser une visite."
+      },
+      {
+        id: 10,
+        titre: "espace a louer",
+        prix: 2000,
+        adresse: "Mont Ngafula",
+        type: "À confirmer",
+        operation: "À louer",
+        image: "./WhatsApp%20Image%202026-07-20%20at%2020.55.56.jpeg",
+        desc: "Espace proposé à la location à Mont Ngafula, au prix affiché de 2 000 $. Le texte de l'annonce décrit une villa avec un grand jardin et une terrasse ; la nature exacte du bien, la période de location, la superficie et les équipements sont à confirmer auprès du contact."
+      }
+    ];
+
+    function toggleAuthMode() {
+      authMode = authMode === "login" ? "register" : "login";
+      const nameField = document.getElementById("authName");
+      const passwordField = document.getElementById("pass");
+      nameField.hidden = authMode !== "register";
+      nameField.required = authMode === "register";
+      passwordField.autocomplete = authMode === "register" ? "new-password" : "current-password";
+      passwordField.minLength = authMode === "register" ? 8 : 1;
+      document.getElementById("authSubmit").textContent = authMode === "register" ? "Créer mon compte" : "Connexion";
+      document.getElementById("authSwitch").textContent = authMode === "register" ? "J’ai déjà un compte" : "Créer un compte";
+    }
+
+    async function submitAuth() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("pass").value;
+      const name = document.getElementById("authName").value.trim();
+      const formFields = [document.getElementById("email"), document.getElementById("pass")];
+      if (authMode === "register") formFields.unshift(document.getElementById("authName"));
+      const invalidField = formFields.find(field => !field.checkValidity());
+      if (invalidField) {
+        invalidField.reportValidity();
+        return;
+      }
+      document.getElementById("authStatus").textContent = "";
+      try {
+        currentUser = await apiRequest(authMode === "register" ? "register" : "login", {
+          method: "POST",
+          data: { name, email, password }
+        });
+        await refreshAppData();
+        document.getElementById("auth").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        updateAccountButton();
+        showSection("home");
+      } catch (error) {
+        document.getElementById("authStatus").textContent = error.message;
+        alert(error.message);
+      }
+    }
+
+    async function refreshAppData() {
+      try {
+        properties = await apiRequest("properties");
+        favs = currentUser ? await apiRequest("favorites") : [];
+      } catch (error) {
+        properties = defaultProperties;
+        favs = [];
+      }
+      loadProperties();
+      loadFav();
+    }
+
+    async function initializeSite() {
+      document.getElementById("auth").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      try {
+        currentUser = await apiRequest("me");
+      } catch (error) {
+        currentUser = null;
+      }
+      await refreshAppData();
+      updateAccountButton();
+    }
+
+    function openAccount() {
+      if (currentUser) {
+        logout();
+        return;
+      }
+      document.getElementById("auth").classList.remove("hidden");
+      document.getElementById("app").classList.add("hidden");
+      document.getElementById("authStatus").textContent = "";
+    }
+
+    function updateAccountButton() {
+      const button = document.getElementById("accountButton");
+      if (!button) return;
+      button.innerHTML = currentUser
+        ? '<i class="fas fa-sign-out-alt"></i> Déconnexion'
+        : '<i class="fas fa-user"></i> Se connecter';
+    }
+
+    async function logout() {
+      document.getElementById("confirmOverlay").classList.remove("hidden");
+    }
+
+    function closeConfirm() {
+      document.getElementById("confirmOverlay").classList.add("hidden");
+    }
+
+    async function confirmLogout() {
+      try {
+        await apiRequest("logout", { method: "POST", data: {} });
+      } catch (error) {
+        alert(error.message);
+      }
+      currentUser = null;
+      favs = [];
+      closeConfirm();
+      document.getElementById("auth").classList.add("hidden");
+      document.getElementById("app").classList.remove("hidden");
+      updateAccountButton();
+    }
+
+    function loadProperties(listId = "list", items = properties) {
+      const list = document.getElementById(listId);
+      if (!items.length) {
+        list.innerHTML = '<p class="empty-state">Aucun bien publié pour le moment.</p>';
+        return;
+      }
+      list.innerHTML = items.map(p => {
+        const isFav = favs.includes(p.id);
+        return `
+          <div class="card">
+            <div class="card-top">
+              <span class="badge">${escapeHtml(p.operation || "À vendre")}</span>
+              <button class="fav-btn${isFav ? ' active' : ''}" onclick="addFav(${p.id})" aria-label="${isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}">
+                <i class="fas fa-heart"></i>
+              </button>
+            </div>
+            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.titre)}" loading="lazy" onerror="this.src='https://via.placeholder.com/900x600?text=Image+indisponible'">
+            <div class="card-content">
+              <h3>${escapeHtml(p.titre)}</h3>
+              <p class="location"><i class="fas fa-map-marker-alt"></i> ${escapeHtml(p.adresse)}</p>
+              <p class="price">${p.prix.toLocaleString()} $</p>
+              <p class="excerpt">${escapeHtml(p.desc.length > 90 ? p.desc.slice(0, 90) + '...' : p.desc)}</p>
+              <button type="button" onclick="openModal(${p.id})">Voir détails</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function addFav(id) {
+      if (!currentUser) {
+        openAccount();
+        document.getElementById("authStatus").textContent = "Connectez-vous pour gérer vos favoris.";
+        return;
+      }
+      const item = properties.find(p => p.id === id);
+      if (!item) return;
+      try {
+        const isFavorite = await apiRequest("favorite", { method: "POST", data: { propertyId: id } });
+        favs = isFavorite ? [...favs, id] : favs.filter(favId => favId !== id);
+        loadFav();
+        loadProperties();
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+
+    function loadFav() {
+      const favList = document.getElementById("favList");
+      const favoriteProperties = properties.filter(property => favs.includes(property.id));
+      if (!favoriteProperties.length) {
+        favList.innerHTML = `<p class="empty-state">Aucun favori pour l'instant.</p>`;
+        return;
+      }
+      favList.innerHTML = favoriteProperties.map(p => `
+        <div class="card">
+            <img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.titre)}" loading="lazy" onerror="this.src='https://via.placeholder.com/900x600?text=Image+indisponible'">
+          <div class="card-content">
+            <h3>${escapeHtml(p.titre)}</h3>
+            <p class="location">${escapeHtml(p.adresse)}</p>
+            <p class="price">${p.prix.toLocaleString()} $</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openModal(id) {
+      const p = properties.find(x => x.id === id);
+      if (!p) return;
+      const photos = [p.image, ...(Array.isArray(p.images) ? p.images : [])].filter(Boolean);
+      const safe = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#39;"
+      })[character]);
+      const photoGallery = photos.length > 1 ? `
+        <div class="detail-gallery" aria-label="Photos du bien">
+          ${photos.map((photo, index) => `
+            <button type="button" class="detail-thumbnail${index === 0 ? " selected" : ""}" onclick="selectDetailPhoto(${p.id}, ${index})" aria-label="Afficher la photo ${index + 1}">
+              <img src="${safe(photo)}" alt="${safe(p.titre)} - photo ${index + 1}" loading="lazy">
+            </button>
+          `).join("")}
+        </div>
+      ` : "";
+      document.getElementById("modalData").innerHTML = `
+        <div class="detail-heading">
+          <div>
+            <span class="detail-operation">${safe(p.operation || "À vendre")}</span>
+            <h2>${safe(p.titre)}</h2>
+            <p class="detail-location"><i class="fas fa-map-marker-alt"></i> ${safe(p.adresse || "Adresse non précisée")}</p>
+          </div>
+          <p class="detail-price">${Number(p.prix).toLocaleString()} $</p>
+        </div>
+        <img class="detail-main-image" id="detailMainImage" src="${safe(photos[0] || "")}" alt="${safe(p.titre)}" loading="lazy" onerror="this.src='https://via.placeholder.com/900x600?text=Image+indisponible'">
+        ${photoGallery}
+        <div class="detail-facts">
+          <div><span>Type de bien</span><strong>${safe(p.type || "Non précisé")}</strong></div>
+          <div><span>Chambres</span><strong>${p.chambres ?? "Non précisé"}</strong></div>
+          <div><span>Localisation</span><strong>${safe(p.adresse || "Non précisée")}</strong></div>
+        </div>
+        <section class="detail-description">
+          <h3>Description du bien</h3>
+          <p>${safe(p.desc || "Aucune description détaillée n'a été fournie pour cette annonce.")}</p>
+        </section>
+        <section class="comments-section" aria-labelledby="commentsTitle">
+          <h3 id="commentsTitle">Questions et commentaires</h3>
+          <div class="comment-list" id="propertyComments" data-property-id="${Number(p.id)}" aria-live="polite"></div>
+          <form class="comment-form" onsubmit="submitPropertyComment(event, ${Number(p.id)})">
+            <label>Votre question ou commentaire
+              <textarea name="message" maxlength="600" rows="3" placeholder="Posez une question sur ce bien..." required></textarea>
+            </label>
+            <button type="submit"><i class="fas fa-comment"></i> Envoyer</button>
+          </form>
+          <p class="comment-storage-note">Les commentaires et réponses sont visibles par tous les visiteurs et associés à votre compte.</p>
+        </section>
+        <a class="modal-action" href="https://wa.me/243829809169?text=${encodeURIComponent("Bonjour, je suis intéressé par " + p.titre)}" target="_blank" rel="noreferrer">
+          <i class="fab fa-whatsapp"></i> Contacter sur WhatsApp
+        </a>
+      `;
+      renderPropertyComments(p.id);
+      document.getElementById("modal").classList.add("active");
+    }
+
+    function renderCommentNode(comment, propertyId) {
+      const commentId = Number(comment.id);
+      return `
+        <article class="comment-item">
+          <div class="comment-meta"><strong>${escapeHtml(comment.author)}</strong><time>${escapeHtml(comment.date)}</time></div>
+          <p>${escapeHtml(comment.message)}</p>
+          <button class="comment-reply-button" type="button" onclick="toggleReplyForm(${commentId})">Répondre</button>
+          <form class="comment-form reply-form" id="replyForm-${commentId}" onsubmit="submitPropertyComment(event, ${Number(propertyId)}, ${commentId})" hidden>
+            <label>Votre réponse
+              <textarea name="message" maxlength="600" rows="2" placeholder="Écrire une réponse..." required></textarea>
+            </label>
+            <button type="submit"><i class="fas fa-reply"></i> Répondre</button>
+          </form>
+          ${Array.isArray(comment.replies) && comment.replies.length ? `<div class="comment-replies">${comment.replies.map(reply => renderCommentNode(reply, propertyId)).join("")}</div>` : ""}
+        </article>
+      `;
+    }
+
+    async function renderPropertyComments(propertyId) {
+      const commentList = document.getElementById("propertyComments");
+      if (!commentList || Number(commentList.dataset.propertyId) !== Number(propertyId)) return;
+      commentList.innerHTML = '<p class="comment-empty">Chargement des commentaires...</p>';
+      try {
+        const comments = await apiRequest("comments", { query: `&property_id=${encodeURIComponent(propertyId)}` });
+        if (Number(commentList.dataset.propertyId) !== Number(propertyId)) return;
+        commentList.innerHTML = comments.length
+          ? comments.map(comment => renderCommentNode(comment, propertyId)).join("")
+          : '<p class="comment-empty">Pas encore de commentaire. Posez la première question.</p>';
+      } catch (error) {
+        commentList.innerHTML = `<p class="comment-empty">${escapeHtml(error.message)}</p>`;
+      }
+    }
+
+    function toggleReplyForm(commentId) {
+      const form = document.getElementById(`replyForm-${commentId}`);
+      if (form) form.hidden = !form.hidden;
+    }
+
+    async function submitPropertyComment(event, propertyId, parentCommentId = null) {
+      event.preventDefault();
+      if (!currentUser) {
+        openAccount();
+        document.getElementById("authStatus").textContent = "Connectez-vous pour commenter ou répondre.";
+        return;
+      }
+      const form = event.currentTarget;
+      const message = form.elements.message.value.trim();
+      if (!message) return;
+      try {
+        await apiRequest("comment", {
+          method: "POST",
+          data: { propertyId, parentId: parentCommentId, message }
+        });
+      } catch (error) {
+        alert(error.message);
+        return;
+      }
+      form.reset();
+      await renderPropertyComments(propertyId);
+    }
+
+    function selectDetailPhoto(propertyId, photoIndex) {
+      const property = properties.find(item => item.id === propertyId);
+      if (!property) return;
+      const photos = [property.image, ...(Array.isArray(property.images) ? property.images : [])].filter(Boolean);
+      const mainImage = document.getElementById("detailMainImage");
+      if (!photos[photoIndex] || !mainImage) return;
+      mainImage.src = photos[photoIndex];
+      document.querySelectorAll(".detail-thumbnail").forEach((thumbnail, index) => {
+        thumbnail.classList.toggle("selected", index === photoIndex);
+      });
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("active");
+    }
+
+    document.getElementById("modal").addEventListener("click", event => {
+      if (event.target.id === "modal") closeModal();
+    });
+
+    function filterProperties() {
+      const city = document.getElementById("city").value.trim().toLowerCase();
+      const min = parseInt(document.getElementById("min").value, 10) || 0;
+      const maxValue = document.getElementById("max").value;
+      const max = maxValue ? parseInt(maxValue, 10) : Infinity;
+      const results = properties.filter(p => {
+        const matchCity = city ? p.adresse.toLowerCase().includes(city) : true;
+        return matchCity && p.prix >= min && p.prix <= max;
+      });
+      if (!results.length) {
+        document.getElementById("results").innerHTML = `<p class="empty-state">Aucun bien trouvé pour ces critères.</p>`;
+      } else {
+        loadProperties("results", results);
+      }
+      showSection("search");
+    }
+
+    function changePublishStep(direction) {
+      const currentPanel = document.querySelector(`.publish-step[data-step="${publishStep}"]`);
+      if (direction > 0) {
+        if (publishStep === 3 && selectedPhotos.length === 0) {
+          alert("Ajoutez au moins une photo du bien.");
+          return;
+        }
+        const invalidField = [...currentPanel.querySelectorAll("input, select, textarea")].find(field => !field.checkValidity());
+        if (invalidField) {
+          invalidField.reportValidity();
+          return;
+        }
+      }
+      publishStep = Math.min(4, Math.max(1, publishStep + direction));
+      renderPublishStep();
+    }
+
+    function renderPublishStep() {
+      document.querySelectorAll(".publish-step").forEach(panel => {
+        panel.hidden = Number(panel.dataset.step) !== publishStep;
+      });
+      document.querySelectorAll(".publish-progress li").forEach((item, index) => {
+        const isCurrent = index + 1 === publishStep;
+        item.classList.toggle("current", isCurrent);
+        item.classList.toggle("complete", index + 1 < publishStep);
+        if (isCurrent) item.setAttribute("aria-current", "step");
+        else item.removeAttribute("aria-current");
+      });
+      document.getElementById("publishBack").hidden = publishStep === 1;
+      document.getElementById("publishNext").hidden = publishStep === 4;
+      document.getElementById("publishSubmit").hidden = publishStep !== 4;
+      document.getElementById("publishStepCount").textContent = `Étape ${publishStep} sur 4`;
+      if (publishStep === 4) updatePublishReview();
+    }
+
+    function addSelectedPhotos(input) {
+      const files = [...input.files];
+      const remainingSlots = 10 - selectedPhotos.length;
+      if (files.length > remainingSlots) {
+        alert(`Vous pouvez encore ajouter ${remainingSlots} photo${remainingSlots === 1 ? "" : "s"} maximum.`);
+      }
+      files.slice(0, remainingSlots).forEach(file => {
+        if (!file.type.startsWith("image/")) return;
+        selectedPhotos.push({ file, url: URL.createObjectURL(file) });
+      });
+      input.value = "";
+      renderPhotoPreviews();
+    }
+
+    function removeSelectedPhoto(index) {
+      URL.revokeObjectURL(selectedPhotos[index].url);
+      selectedPhotos.splice(index, 1);
+      renderPhotoPreviews();
+    }
+
+    function clearSelectedPhotos() {
+      selectedPhotos.forEach(photo => URL.revokeObjectURL(photo.url));
+      selectedPhotos = [];
+      renderPhotoPreviews();
+    }
+
+    function renderPhotoPreviews() {
+      document.getElementById("photoCount").textContent = `${selectedPhotos.length} / 10`;
+      document.getElementById("photoPreviewGrid").innerHTML = selectedPhotos.map((photo, index) => `
+        <div class="photo-preview">
+          <img src="${photo.url}" alt="Photo ${index + 1} du bien">
+          ${index === 0 ? '<span class="photo-primary-badge">Principale</span>' : ""}
+          <button type="button" class="photo-remove" onclick="removeSelectedPhoto(${index})" aria-label="Supprimer la photo ${index + 1}">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      `).join("");
+    }
+
+    async function compressPhoto(file) {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close();
+      return canvas.toDataURL("image/jpeg", 0.7);
+    }
+
+    function updatePublishReview() {
+      const review = document.getElementById("publishReview");
+      const address = [
+        document.getElementById("adresseBien").value.trim(),
+        document.getElementById("communeBien").value.trim(),
+        document.getElementById("villeBien").value.trim()
+      ].filter(Boolean).join(", ");
+      review.textContent = `Résumé : ${document.getElementById("typeBien").value} ${document.getElementById("operation").value.toLowerCase()}, ${address}. Contact : ${document.getElementById("contactEmail").value.trim()} / ${document.getElementById("contactTelephone").value.trim()}.`;
+    }
+
+    async function addProperty() {
+      if (!currentUser) {
+        openAccount();
+        document.getElementById("authStatus").textContent = "Connectez-vous pour publier une annonce.";
+        return;
+      }
+      const form = document.getElementById("publishForm");
+      const currentPanel = document.querySelector(`.publish-step[data-step="${publishStep}"]`);
+      const invalidField = [...currentPanel.querySelectorAll("input, select, textarea")].find(field => !field.checkValidity());
+      if (invalidField) {
+        invalidField.reportValidity();
+        return;
+      }
+      if (!selectedPhotos.length) {
+        alert("Ajoutez au moins une photo du bien à l'étape précédente.");
+        publishStep = 3;
+        renderPublishStep();
+        return;
+      }
+      const titre = document.getElementById("titre").value.trim();
+      const prix = Number(document.getElementById("prix").value);
+      const adresse = [
+        document.getElementById("adresseBien").value.trim(),
+        document.getElementById("communeBien").value.trim(),
+        document.getElementById("villeBien").value.trim()
+      ].filter(Boolean).join(", ");
+      let encodedPhotos;
+      try {
+        encodedPhotos = await Promise.all(selectedPhotos.map(photo => compressPhoto(photo.file)));
+      } catch (error) {
+        alert("Impossible de lire une photo. Essayez avec un autre fichier image.");
+        return;
+      }
+      let p;
+      try {
+        p = await apiRequest("property", {
+          method: "POST",
+          data: {
+        titre,
+        prix,
+        adresse,
+            photos: encodedPhotos,
+            desc: document.getElementById("desc").value.trim(),
+            type: document.getElementById("typeBien").value,
+            operation: document.getElementById("operation").value,
+            chambres: Number(document.getElementById("chambres").value),
+            contactEmail: document.getElementById("contactEmail").value.trim(),
+            contactTelephone: document.getElementById("contactTelephone").value.trim()
+          }
+        });
+      } catch (error) {
+        alert(error.message);
+        return;
+      }
+      await refreshAppData();
+      alert("Bien publié avec succès !");
+      form.reset();
+      clearSelectedPhotos();
+      document.getElementById("villeBien").value = "Kinshasa";
+      publishStep = 1;
+      renderPublishStep();
+      showSection("home");
+    }
+
+    function showSection(id) {
+      document.querySelectorAll(".section").forEach(section => section.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.querySelectorAll("header nav button").forEach(button => {
+        button.classList.toggle("active", button.getAttribute("onclick").includes(`'${id}'`));
+      });
+    }
+
+    initializeSite();
+  </script>
+</body>
+</html>
